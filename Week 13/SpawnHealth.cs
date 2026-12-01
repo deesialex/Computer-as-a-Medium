@@ -6,6 +6,7 @@ public class SpawnHealth : MonoBehaviour
     public float spawnRangeX;
     public float spawnRangeY;
     public bool isSpawning = true;
+    public BoxCollider2D noSpawnZone;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -18,10 +19,13 @@ public class SpawnHealth : MonoBehaviour
     }
     IEnumerator SpawnHealthNow()
     {
-        while (isSpawning == true)
+        while (true)
         {
-            Spawn();
             yield return new WaitForSeconds(10f);
+            if (isSpawning)
+            {
+                Spawn();
+            }
         }
     }
     void Spawn()
@@ -31,6 +35,10 @@ public class SpawnHealth : MonoBehaviour
 
         Vector3 spawnPosition = transform.position + new Vector3(randomX, randomY,
         0f);
+        if (noSpawnZone != null && noSpawnZone.OverlapPoint(spawnPosition))
+        {
+            return;
+        }
 
         Instantiate(healthPrefab, spawnPosition, Quaternion.identity);
     }
